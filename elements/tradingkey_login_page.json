@@ -1,6 +1,6 @@
 {
   "page": "tradingkey_login_page",
-  "description": "TradingKey 网站登录弹窗（Modal 弹层）",
+  "description": "登录弹窗页面",
   "url": "https://www.tradingkey.com",
   "elements": [
     {
@@ -11,9 +11,8 @@
       "locator_value": "Please enter your email address.",
       "locator_code": "page.get_by_placeholder('Please enter your email address.')",
       "tags": [
-        "login",
         "form",
-        "email"
+        "login"
       ]
     },
     {
@@ -24,114 +23,21 @@
       "locator_value": "Password",
       "locator_code": "page.get_by_placeholder('Password', exact=True)",
       "tags": [
-        "login",
         "form",
-        "password"
+        "login"
       ]
     },
     {
       "name": "login_button",
       "description": "登录按钮",
       "element_type": "button",
-      "locator_type": "text",
-      "locator_value": "Log In",
-      "locator_code": "page.locator('button:has-text(\"Log In\"):visible')",
-      "tags": [
-        "login",
-        "form",
-        "submit"
-      ]
-    },
-    {
-      "name": "close_button",
-      "description": "关闭弹窗按钮",
-      "element_type": "button",
       "locator_type": "role",
       "locator_value": "button",
-      "locator_code": "page.locator('.close-ef5d64af:visible').first",
+      "locator_code": "page.get_by_role('button', name='Log In', exact=True)",
       "tags": [
-        "login",
-        "modal",
-        "close"
-      ]
-    },
-    {
-      "name": "password_toggle",
-      "description": "密码显示/隐藏切换按钮",
-      "element_type": "button",
-      "locator_type": "css",
-      "locator_value": ".eye-fad121bb",
-      "locator_code": "page.locator('.eye-fad121bb:visible').first",
-      "tags": [
-        "login",
         "form",
-        "password",
-        "toggle"
-      ]
-    },
-    {
-      "name": "third_party_google",
-      "description": "Google 第三方登录按钮",
-      "element_type": "button",
-      "locator_type": "text",
-      "locator_value": "Continue with Google",
-      "locator_code": "page.locator('li:has-text(\"Continue with Google\"):visible')",
-      "tags": [
         "login",
-        "third_party",
-        "google"
-      ]
-    },
-    {
-      "name": "third_party_apple",
-      "description": "Apple 第三方登录按钮",
-      "element_type": "button",
-      "locator_type": "text",
-      "locator_value": "Continue with Apple",
-      "locator_code": "page.locator('li:has-text(\"Continue with Apple\"):visible')",
-      "tags": [
-        "login",
-        "third_party",
-        "apple"
-      ]
-    },
-    {
-      "name": "third_party_facebook",
-      "description": "Facebook 第三方登录按钮",
-      "element_type": "button",
-      "locator_type": "text",
-      "locator_value": "Continue with Facebook",
-      "locator_code": "page.locator('li:has-text(\"Continue with Facebook\"):visible')",
-      "tags": [
-        "login",
-        "third_party",
-        "facebook"
-      ]
-    },
-    {
-      "name": "forgot_password_link",
-      "description": "忘记密码链接",
-      "element_type": "link",
-      "locator_type": "text",
-      "locator_value": "Forgot Password?",
-      "locator_code": "page.get_by_text('Forgot Password?', exact=True)",
-      "tags": [
-        "login",
-        "link",
-        "password"
-      ]
-    },
-    {
-      "name": "free_signup_link",
-      "description": "免费注册链接（登录弹窗底部）",
-      "element_type": "link",
-      "locator_type": "text",
-      "locator_value": "Free signup",
-      "locator_code": "page.get_by_text('Free signup', exact=True)",
-      "tags": [
-        "login",
-        "link",
-        "signup"
+        "submit"
       ]
     }
   ]

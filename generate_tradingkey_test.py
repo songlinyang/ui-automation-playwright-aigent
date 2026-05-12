@@ -12,6 +12,9 @@ import sys
 import os
 from pathlib import Path
 
+# 检测是否非交互模式（命令行传 --auto 或无 stdin）
+AUTO_MODE = "--auto" in sys.argv or not sys.stdin.isatty()
+
 # 添加项目根目录到 Python 路径
 project_root = Path(__file__).parent
 sys.path.insert(0, str(project_root))
@@ -20,20 +23,32 @@ print("=" * 80)
 print("TradingKey 登录功能 - AI 自动化测试生成")
 print("=" * 80)
 
-# 检查 API Key
-api_key = os.getenv("ANTHROPIC_API_KEY")
+# 检查 API Key（根据 config.yaml 中的 provider 自动选择环境变量）
+from framework.core.config_loader import get_config
+_cfg = get_config()
+_provider = _cfg.get("ai", {}).get("provider", "deepseek")  # 默认使用 deepseek
+_env_key_name = "DEEPSEEK_API_KEY" if _provider == "deepseek" else "ANTHROPIC_API_KEY"
+
+api_key = os.getenv(_env_key_name)
 if not api_key:
-    print("\n⚠️  未检测到 ANTHROPIC_API_KEY 环境变量")
-    print("\n请先配置 API Key:")
-    print("  export ANTHROPIC_API_KEY='your-api-key-here'")
+    api_key = _cfg.get("ai", {}).get("api_key", "")
+if not api_key:
+    print(f"\n⚠️  未检测到 {_env_key_name} 环境变量，且 config.yaml 中 ai.api_key 为空")
+    print(f"\n请先配置 API Key:")
+    print(f"  export {_env_key_name}='your-api-key-here'")
     print("\n或者在运行时提供:")
-    api_key = input("\n请输入 Claude API Key (或按回车退出): ").strip()
+    api_key = input(f"\n请输入 {_provider} API Key (或按回车退出): ").strip()
     if not api_key:
         print("\n已取消")
         sys.exit(0)
-    os.environ["ANTHROPIC_API_KEY"] = api_key
+    os.environ[_env_key_name] = api_key
+elif AUTO_MODE and not api_key:
+    api_key = _cfg.get("ai", {}).get("api_key", "")
+    if not api_key:
+        print(f"\n✗ 无法在非交互模式下获取 API Key，请设置环境变量 {_env_key_name}")
+        sys.exit(1)
 
-print("\n✓ API Key 已配置")
+print(f"\n✓ API Key 已配置 (provider: {_provider})")
 
 # 导入 AI Pipeline
 try:

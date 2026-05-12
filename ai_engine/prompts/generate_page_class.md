@@ -24,13 +24,42 @@
 | element_type | 生成的操作方法 |
 |-------------|--------------|
 | `input` | `fill_{name}(value: str)`, `clear_{name}()`, `get_{name}_value() -> str` |
-| `button` | `click_{name}()`, `is_{name}_visible() -> bool` |
+| `button` | `click_{name}()`, `is_{name}_visible() -> bool`, `wait_for_{name}_ready(timeout=10000)` |
 | `select` | `select_{name}_by_text(text: str)`, `select_{name}_by_value(value: str)`, `get_{name}_options() -> list[str]` |
 | `checkbox` | `check_{name}()`, `uncheck_{name}()`, `is_{name}_checked() -> bool` |
 | `radio` | `select_{name}()`, `is_{name}_selected() -> bool` |
 | `link` | `click_{name}()`, `get_{name}_href() -> str` |
 | `text` | `get_{name}_text() -> str`, `is_{name}_contains_text(text: str) -> bool` |
 | `table` | `get_{name}_row_count() -> int`, `get_{name}_cell_text(row: int, col: int) -> str` |
+
+## 等待方法生成规范（必须遵循）
+
+每个 Page Object class 必须生成以下等待方法：
+
+1. **弹窗类页面**（包含 modal/dialog 相关标签的元素）：
+   - `wait_for_modal_open(timeout=10000)` — 等待弹窗打开，内部等待关键输入框 visible
+   - `wait_for_modal_closed(timeout=10000)` — 等待弹窗关闭，内部等待关键输入框 hidden
+   - `is_close_modal_visible() -> bool` — 判断弹窗是否仍然可见
+
+2. **按钮元素**（element_type 为 button）：
+   - `wait_for_{button_name}_ready(timeout=10000)` — 等待按钮 visible 后额外等待 500ms 确保可交互
+
+3. **实现模板**：
+```python
+def wait_for_{button_name}_ready(self, timeout: int = 10000) -> None:
+    """等待{按钮描述}变为可点击状态"""
+    button = self._{button_name}()
+    button.wait_for(state="visible", timeout=timeout)
+    self.page.wait_for_timeout(500)
+
+def wait_for_modal_open(self, timeout: int = 10000) -> None:
+    """等待弹窗出现"""
+    self._{关键输入元素}().wait_for(state="visible", timeout=timeout)
+
+def wait_for_modal_closed(self, timeout: int = 10000) -> None:
+    """等待弹窗关闭"""
+    self._{关键输入元素}().wait_for(state="hidden", timeout=timeout)
+```
 
 ## 代码模板
 

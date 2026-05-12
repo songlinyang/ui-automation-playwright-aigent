@@ -187,7 +187,7 @@ class PageAnalyzer:
                 logger.info("[Page Analyzer]   1c. 等待页面渲染稳定...")
                 t = time.time()
                 try:
-                    page.wait_for_load_state("networkidle", timeout=8000)
+                    page.wait_for_load_state("networkidle", timeout=10000)
                     logger.info(
                         f"[Page Analyzer]   1c. networkidle 达成，耗时 {time.time() - t:.1f}s"
                     )
@@ -197,7 +197,10 @@ class PageAnalyzer:
                         "页面可能有持续网络活动，继续获取 DOM..."
                     )
 
-                # 获取 DOM
+                # SPA 页面 JS 渲染可能需要更长时间，额外等待
+                page.wait_for_timeout(2000)
+
+                # 获取初始 DOM
                 logger.info("[Page Analyzer]   1d. 提取页面 DOM...")
                 t = time.time()
                 dom_content = page.content()
@@ -216,11 +219,21 @@ class PageAnalyzer:
                     try:
                         # 尝试点击 "Log in" 触发器
                         login_trigger = page.get_by_role("banner").get_by_text("Log in")
-                        login_trigger.wait_for(state="visible", timeout=5000)
+                        login_trigger.wait_for(state="visible", timeout=8000)
                         login_trigger.click()
                         logger.info("[Page Analyzer]   1e. 已点击登录触发器，等待弹窗渲染...")
-                        page.wait_for_load_state("domcontentloaded", timeout=5000)
-                        page.wait_for_timeout(2000)  # 额外等待动态渲染
+
+                        # 等待弹窗中的关键元素出现（比固定时间更可靠）
+                        try:
+                            page.get_by_placeholder("Please enter your email address.").wait_for(
+                                state="visible", timeout=8000
+                            )
+                            logger.info("[Page Analyzer]   1e. 登录弹窗邮箱输入框已可见")
+                        except Exception:
+                            # 回退：等待 DOM 变化
+                            page.wait_for_timeout(3000)
+                            logger.info("[Page Analyzer]   1e. 等待超时，继续提取 DOM")
+
                         # 重新获取 DOM，此时弹窗已渲染
                         dom_content_with_modal = page.content()
                         logger.info(
@@ -235,6 +248,11 @@ class PageAnalyzer:
                             logger.info("[Page Analyzer]   1e. 弹窗 DOM 内容无显著变化，跳过")
                     except Exception as e:
                         logger.warning(f"[Page Analyzer]   1e. 触发登录弹窗失败: {e}，使用原始 DOM")
+
+                # 获取 DOM（弹窗逻辑已更新 dom_content）
+                logger.info(
+                    f"[Page Analyzer]   最终 DOM 长度: {len(dom_content)} 字符"
+                )
 
                 return dom_content
 

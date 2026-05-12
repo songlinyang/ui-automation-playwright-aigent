@@ -38,7 +38,7 @@ report:
 # Deepseek AI 引擎配置
 ai:
   provider: "deepseek"
-  model: "deepseek-chat"
+  model: "deepseek-v4-flash"
   api_key: "sk-a6920e84264245749da0f6f0307c9079"  # 建议通过环境变量 DEEPSEEK_API_KEY 设置
   max_tokens: 4096
   temperature: 0.1  # 代码生成用低温度，保证确定性

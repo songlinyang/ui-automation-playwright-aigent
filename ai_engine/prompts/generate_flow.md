@@ -15,6 +15,11 @@
 3. **使用 step()**：每个关键步骤都用 `self.step("步骤描述")` 记录
 4. **等待页面稳定**：操作后调用 `self.wait_page_stable(state="networkidle")`
 5. **中文注释**：类和方法都需要中文注释
+6. **等待优化（必须遵循）**：
+   - `fill_*()` 操作后，添加 `self.page.wait_for_timeout(200)` 等待输入事件处理
+   - `click_*()` 操作前，调用 Page Object 的 `wait_for_*_ready()` 方法等待元素就绪
+   - 打开弹窗后，调用 Page Object 的 `wait_for_modal_open()` 等待弹窗完全渲染
+   - 关闭弹窗后，调用 Page Object 的 `wait_for_modal_closed()` 等待弹窗消失
 
 ### Test 类规范
 
@@ -57,9 +62,17 @@ class {FlowClassName}(BaseFlow):
         """
         self.step("步骤1描述")
         self.{page_instance}.{action1}()
+        self.page.wait_for_timeout(200)  # 等待输入事件处理
         
         self.step("步骤2描述")
         self.{page_instance}.{action2}()
+        self.page.wait_for_timeout(200)  # 等待输入事件处理
+        
+        self.step("等待按钮就绪")
+        self.{page_instance}.wait_for_*_ready()
+        
+        self.step("点击按钮")
+        self.{page_instance}.click_*()
         
         self.wait_page_stable(state="networkidle")
 ```
@@ -176,9 +189,14 @@ class LoginFlow(BaseFlow):
         
         self.step(f"输入用户名: {username}")
         self.login_page.fill_username(username)
+        self.page.wait_for_timeout(200)  # 等待输入事件处理
         
         self.step("输入密码")
         self.login_page.fill_password(password)
+        self.page.wait_for_timeout(200)  # 等待输入事件处理
+        
+        self.step("等待登录按钮就绪")
+        self.login_page.wait_for_login_button_ready()
         
         self.step("点击登录按钮")
         self.login_page.click_login()
