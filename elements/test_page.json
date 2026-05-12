@@ -1,0 +1,31 @@
+{
+  "page": "test_page",
+  "description": "测试页面",
+  "url": "http://example.com",
+  "elements": [
+    {
+      "name": "username_input",
+      "description": "用户名输入框",
+      "element_type": "input",
+      "locator_type": "placeholder",
+      "locator_value": "请输入用户名",
+      "locator_code": "page.get_by_placeholder('请输入用户名')",
+      "tags": [
+        "form",
+        "login"
+      ]
+    },
+    {
+      "name": "submit_button",
+      "description": "提交按钮",
+      "element_type": "button",
+      "locator_type": "role",
+      "locator_value": "button",
+      "locator_code": "page.get_by_role('button', name='提交', exact=True)",
+      "tags": [
+        "form",
+        "submit"
+      ]
+    }
+  ]
+}
