@@ -101,3 +101,6 @@ python3 generate_tradingkey_test.py
 - 默认超时: short=3s, medium=10s, long=30s（配置在 configs/config.yaml）
 - 当 AI Pipeline 生成的 locator 失败时，优先用 `page.locator('input:visible')` 和 `page.locator('button:visible')` 遍历 DOM 确认实际结构
 
+ **教训**: TradingKey 的登录 UI 可能会随版本变化（多步表单 → 单表单），依
+赖 AI Pipeline 生成元素定位时，**必须验证生成的 locator 在实际页面上是否
+有效**，不要盲目相信 AI 返回的 placeholder 文本。
